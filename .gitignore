@@ -1,0 +1,14 @@
+# Keep user data out of the public tree by default.
+/**
+!/.gitignore
+!/*.md
+!/index.html
+!/reader.py
+!/pack30.py
+!/examples/
+!/tests/
+!/examples/shelf.json
+!/examples/shelf.txt
+!/examples/shelf.tsv
+!/tests/test_reader.py
+!/tests/browser.cjs

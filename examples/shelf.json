@@ -1,0 +1,35 @@
+{
+  "name": "湖畔示例",
+  "books": [
+    {
+      "title": "沿湖散步",
+      "topic": "综合",
+      "url": "https://example.invalid/1.png"
+    },
+    {
+      "title": "夜航书店",
+      "topic": "小说",
+      "url": "https://example.invalid/2.png"
+    },
+    {
+      "title": "古城地图",
+      "topic": "历史",
+      "url": "https://example.invalid/3.png"
+    },
+    {
+      "title": "潮汐笔记",
+      "topic": "科学",
+      "url": "https://example.invalid/4.png"
+    },
+    {
+      "title": "色彩练习",
+      "topic": "艺术",
+      "url": "https://example.invalid/5.png"
+    },
+    {
+      "title": "山间短诗",
+      "topic": "诗歌",
+      "url": "https://example.invalid/6.png"
+    }
+  ]
+}

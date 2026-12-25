@@ -1,0 +1,252 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>湖畔图书馆 · 自建书单</title>
+<style>*{box-sizing:border-box}body{font:16px/1.7 system-ui,sans-serif;max-width:1160px;margin:auto;padding:25px 4%;color:#21453b;background:#f6f2e7}small{color:#984f2d;letter-spacing:.1em}h1{font:normal 36px Georgia,SimSun,serif;margin:8px 0 16px}h2{font-size:18px;margin:6px 0}button,.btn,a{display:inline-block;border:1px solid #839989;background:#fffef8;color:inherit;font:inherit;border-radius:5px;padding:6px 14px;cursor:pointer;margin:4px 3px;text-decoration:none}a,.btn{background:#244a3e;color:white}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}section{background:#fffdf6;border:1px solid #dcd7c6;padding:16px;border-radius:12px}canvas{display:block;width:100%;background:#edeadd;margin-top:10px;border:1px solid #dfd7c8}#list{overflow:auto;max-height:254px;font-size:14px}#list button{font-size:13px;padding:3px 6px}#status{color:#803c1c;font-weight:600}footer,p,li{font-size:15px}li{margin:5px 0}input[type=range]{width:95%}footer{margin-top:16px;border-top:1px solid #cfc5b4;padding-top:12px} @media(max-width:730px){main{grid-template-columns:1fr}}nav{margin-bottom:20px}button[aria-pressed=true],button.primary{background:#21453b;color:white}#books section+section{margin-top:16px}#books label:not(.btn){display:block;font-size:14px;margin-bottom:12px}input:not([type=file]),select{display:block;font:inherit;padding:10px 12px;width:100%;border-radius:6px;border:1px solid #9aab9d;background:#fcfaf2;color:#213d36}#books input,#books select{margin-top:5px}.fields,.queries{display:grid;gap:16px;grid-template-columns:3fr 1.5fr 1fr}.queries{grid-template-columns:3fr 1fr}.toolrow,.book{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.book{border-bottom:1px solid #ccc6ae;padding:14px 0}.book>div:first-child{flex:1;min-width:210px;overflow-wrap:anywhere}.book button{font-size:14px;padding:5px 10px}.book p,#feedback{margin:4px 0}#feedback{color:#934427;font-size:14px}#entries small{letter-spacing:.02em}@media(max-width:680px){.fields,.queries{grid-template-columns:1fr;gap:4px}}body{overflow-wrap:anywhere}section,main>*,input,textarea,.book>div{min-width:0}button,.btn{max-width:100%}#titles18{padding-left:1.45em}@media(max-width:550px){body{padding:18px 12px}section{padding:12px}section input,section select{min-width:0}#titles18 li button{display:block;margin-left:0!important}.toolrow{gap:6px}.book>div:first-child{min-width:0;flex-basis:100%}}</style>
+<header><small>LAKE LIBRARY　/　READER　 1.0</small><h1>自建书单</h1></header>
+<nav><button id="booksTab" aria-pressed="true">个人书目</button><button id="makeTab" aria-pressed="false">制作试读图</button></nav>
+<div id="books">
+<section id="quick"><h2>从书单开始</h2>
+<p>粘贴已有 LW18 或 LW34 书单码，或从表格复制三列，依次为书名、分类和公开图片网址。每行一册，最多 36 册。先核对，再加入本机书目。工具不会访问这些网址。六册示例仅演示格式，网址不可用于阅读。</p>
+<textarea id="bulk" rows="3" style="display:block;width:100%;padding:.75rem;resize:vertical;max-width:100%" aria-label="待导入书目" placeholder="书名　　分类　　https://…"></textarea>
+<div class="toolrow"><button id="example">试填六册示例</button><button id="inspect" class="primary">检查书单</button><button id="apply" disabled>合并并选中</button></div>
+<p id="verdict" role="status" style="overflow-wrap:anywhere"></p><ol id="preview" style="overflow-wrap:anywhere"></ol>
+</section><section><h2>登记一本书</h2>
+<form id="editor" autocomplete="off">
+<div class="fields"><label>书名<input id="title" maxlength="90" required placeholder="输入书名"></label><label>分类<select id="topic"></select></label><label>读到第几页<input id="progress" type="number" min="1" max="30" value="1" required></label></div>
+<label>公开图片直链<input id="link" type="url" maxlength="512" placeholder="https://  已托管的 PNG 或 JPEG" required></label>
+<label>私人短评<input id="review" maxlength="300" placeholder="只在本地保留，导出文件也会包含这段文字"></label>
+<button id="commit" class="primary">加入书目</button><button type="button" id="cancel" hidden>取消编辑</button>
+</form><p id="feedback" role="status"></p></section>
+<section id="share18">
+<div class="toolrow"><h2>玩家书单　<span id="picked18">0 / 36</span></h2><button id="clear18">清空选择</button></div>
+<p>勾选下方书目，每六册一页，按勾选顺序生成。地图只分享当前页，清空会移除整个个人书单。书单码只包含书单名、书名、分类和公开原图直链。短评和进度仅保留在本地备份。</p>
+<div class="toolrow"><input aria-label="书单名" style="flex:1;min-width:170px" id="name18" maxlength="24" value="本期选读"><button class="primary" id="copy18" disabled>复制书单码</button><button id="save18" disabled>保存为文本</button></div>
+<div id="pages" class="toolrow" hidden><button id="prev34">上一页</button><strong id="page34"></strong><button id="next34">下一页</button><button id="slice34">仅复制本页码</button></div><ol id="titles18"></ol>
+<textarea id="out18" readonly rows="3" aria-label="可复制书单码" style="width:100%;resize:vertical;background:#f6f2e7;padding:10px;font-size:14px;box-sizing:border-box" placeholder="在下方书目中勾选一至三十六册"></textarea>
+<p id="note18" role="status"></p><details><summary>如何导入地图和分享</summary><ol>
+<li>在地图的 MY LIBRARY 打开「玩家书单」，将书单码粘贴到上方输入框，六册以内按「单页导入」，七到三十六册按「多页导入」。无需托管书单文件，暂不下载正文。</li>
+<li>馆藏地址自动匹配。自托管图包请点击下方相应书目的「复制直链」，在地图点「下个待绑」定位未绑定的条目，在下方粘贴对应直链，按「绑定」。</li>
+<li>在个人页连续按两次「分享本页」。其他读者在「房间」选书，检查地址后按「选读」，再按 OPEN。图床会接收下载请求。只分享有权公开的内容。</li>
+</ol></details></section><section><div class="toolrow"><h2 id="count">我的书目</h2><div><label class="btn">合并书目<input hidden type="file" accept=".json" id="importer"></label><button id="backup">导出备份</button></div></div>
+<div class="queries"><input id="find" type="search" aria-label="搜索书目" placeholder="组合搜索书名、分类、网址或短评"><select aria-label="分类筛选" id="filter"><option value="">全部分类</option></select></div>
+<div id="entries"></div><p>书目和短评保存在此浏览器。移动工具或换浏览器前请导出 JSON 备份。合并时保留本地同网址条目。复制直链后，在地图 MY LIBRARY 粘贴并按 OPEN。地图里的收藏与此清单分别管理，页码需手动记录。</p></section>
+</div><main id="maker" hidden><div><section><h2>1　选择正文</h2><p>只选有权分享的正文图片。排除封面、目录、版权页和空白页，文件名带页码。按文件名中的数字排序后可调整顺序。全程在本机处理。</p>
+<label class="btn">选择 30 张图片<input hidden type="file" id="src" accept="image/png,image/jpeg,image/webp" multiple></label><button id="make" disabled>生成试读 PNG</button>
+<div id="list"></div><p id="status" role="status">也可以直接载入已有试读 PNG。</p>
+<a id="save" download="sample30.png" hidden>保存原图</a><label class="btn">检查试读 PNG<input hidden type="file" id="load" accept="image/png"></label>
+</section><section style="margin-top:16px"><h2>2　托管和分享</h2><ol>
+<li>检查右侧还原的页码与文字。图包文件本身像彩色条纹，属于正常现象。</li>
+<li>将原始 PNG 放在自己的静态网站或支持原图的图床，关闭缩放、图片优化、自动格式转换。下载回来的文件应与原图 SHA-256 相同。</li>
+<li>在地图的 MY LIBRARY 中粘贴公开 HTTPS 图片直链，按 OPEN。勿使用分享网页、短链接、带口令或查询参数的地址。图床会收到打开者的访问请求。</li>
+<li>五秒内按两次 SHARE 将链接分享给当前房间。其他人可按 SHELF 选择网址，按 SELECT 核对后自行按 OPEN 阅读。在 SHELF 选中自己的条目，按两次 REMOVE 撤下链接，已经看过或复制的地址无法收回。</li></ol></section></div>
+<section><h2>本地还原　<span id="num">—</span></h2>
+<button id="prev">上一页</button><button id="next">下一页</button>
+<input aria-label="选择页码" type="range" min="1" max="30" value="1" id="slider">
+<canvas id="page" width="960" height="1408"></canvas>
+<p id="hash" style="word-break:break-all"></p></section></main>
+<footer>每页 960 × 1408，黑白文字模式。图包为 1200 × 1408 的 RGB PNG。照片、彩色插画和浅色文字不适用。浏览器无法判断图书授权，请先确认来源。没有网络上传或自动发布功能。</footer>
+<script>
+const el=id=>document.getElementById(id),W=960,H=1408,S=1200;
+let files=[],encoded=null,download='',busy=false;
+function notice(s){el('status').textContent=s}
+function reset(){encoded=null;el('hash').textContent='';el('save').hidden=true;el('num').textContent='—';el('page').getContext('2d').clearRect(0,0,W,H);if(download)URL.revokeObjectURL(download);download=''}
+function list(){
+ let box=el('list');box.replaceChildren()
+ files.forEach((f,i)=>{let row=document.createElement('div');
+ for(const [d,s] of [[-1,'↑'],[1,'↓']]){let b=document.createElement('button');b.textContent=s;b.disabled=busy||i+d<0||i+d>=files.length;b.onclick=()=>{reset();[files[i],files[i+d]]=[files[i+d],files[i]];list();notice('顺序已更新，请重新生成。')};row.appendChild(b)}
+ row.appendChild(document.createTextNode((i+1)+'　'+f.name));box.appendChild(row)});
+ el('make').disabled=busy||files.length!==30;
+}
+function lock(b){busy=b;el('src').disabled=el('load').disabled=b;list()}
+el('src').onchange=e=>{reset();files=Array.from(e.target.files).sort((a,b)=>a.name.localeCompare(b.name,'zh-CN',{numeric:true}));notice('已选 '+files.length+' 页。'+(files.length===30?'请检查顺序。':'需要正好 30 页，请重新选择。'));if(files.length>30)files=[];list();e.target.value=''}
+function address(i,x,y){return 4*(y*S+40*i+((x%320)>>3))+Math.floor(x/320)}
+function show(n){
+ if(!encoded)return;
+ n=Math.min(30,Math.max(n,1));el('slider').value=n;el('num').textContent=n+' / 30';
+ let ctx=el('page').getContext('2d'),image=ctx.createImageData(W,H),d=image.data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ let dark=encoded[address(n-1,x,y)]&(128>>(x&7)),j=(y*W+x)*4;
+ d[j]=dark?24:253;d[j+1]=dark?35:249;d[j+2]=dark?31:235;d[j+3]=255;
+ }ctx.putImageData(image,0,0);
+}
+el('prev').onclick=()=>show(+el('slider').value-1);el('next').onclick=()=>show(+el('slider').value+1);el('slider').oninput=e=>show(+e.target.value);
+function context(w){let c=document.createElement('canvas');c.width=w;c.height=H;return c.getContext('2d',{willReadFrequently:true})}
+async function inspect(blob,reference){
+ if(!blob||blob.size>16000000)throw Error('文件过大或无法生成。')
+ let img=await createImageBitmap(blob,{colorSpaceConversion:'none'});
+ try{
+ if(img.width!==S||img.height!==H)throw Error('试读包尺寸应为 1200 × 1408。')
+ let ctx=context(S);ctx.drawImage(img,0,0);let d=ctx.getImageData(0,0,S,H).data;
+ if(reference&&d.some((v,i)=>v!==reference[i]))throw Error('保存后数据不一致，请换一个浏览器。')
+ encoded=d;show(1);notice('已还原 30 页，'+(blob.size/1000000).toFixed(3)+' MB。请逐页检查。')
+ if(crypto.subtle){let hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());el('hash').textContent='SHA-256　'+Array.from(new Uint8Array(hash)).map(v=>v.toString(16).padStart(2,'0')).join('')}
+ }finally{img.close()}
+}
+el('load').onchange=async e=>{let file=e.target.files[0];if(!file)return;reset();files=[];lock(true);try{await inspect(file)}catch(err){notice(err.message)}finally{e.target.value='';lock(false)}}
+el('make').onclick=async()=>{
+ reset();lock(true);
+ try{
+ let ctx=context(W),dst=context(S),png=dst.createImageData(S,H),out=png.data;
+ for(let i=3;i<out.length;i+=4)out[i]=255;
+ for(let i=0;i<30;i++){
+ notice('正在处理第 '+(i+1)+' 页');const im=await createImageBitmap(files[i]);
+ try{
+ let scale=Math.min(W/im.width,H/im.height),w=im.width*scale,h=im.height*scale;
+ ctx.fillStyle='white';ctx.fillRect(0,0,W,H);ctx.imageSmoothingQuality='high';ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ let d=ctx.getImageData(0,0,W,H).data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ let j=4*(W*y+x);if(54*d[j]+183*d[j+1]+19*d[j+2]<172*256)out[address(i,x,y)]|=128>>(x&7)
+ }
+ }finally{im.close()}
+ await new Promise(r=>setTimeout(r,0))
+ }
+ dst.putImageData(png,0,0);const blob=await new Promise(r=>dst.canvas.toBlob(r,'image/png'));
+ await inspect(blob,out);download=URL.createObjectURL(blob);el('save').href=download;el('save').hidden=false
+ }catch(err){notice(err.message)}finally{lock(false)}
+}
+
+const key='lake-library-reader.personal.v1',tags=['综合','小说','历史','科学','艺术','诗歌'];
+let catalog=[],editing='',pending='',persistent=true;
+const say=s=>el('feedback').textContent=s;
+for(const tag of tags)for(const k of ['filter','topic'])el(k).add(new Option(tag,tag));
+function clean(book){
+ if(!book||typeof book.title!=='string'||!book.title.trim()||book.title.length>90||typeof book.review!=='string'||book.review.length>300||!tags.includes(book.topic)||!Number.isInteger(book.page)||book.page<1||book.page>30)throw Error('请检查书名、分类、页码和短评。');
+ let href=book.url;
+ if(typeof href!=='string'||href.length>512||!/^https:\/\/[a-z0-9.-]{3,92}\/[^@?#\s\\]+$/i.test(href)||!href.startsWith('https://')||/[\u0000-\u001f]/.test(href))throw Error('请使用无口令、无查询参数的公开 HTTPS 图片直链。');
+ if(href.split('/').slice(3).some(x=>/^(?:\.|%2e){1,2}$/i.test(x)))throw Error('网址不能含相对路径。');
+ let u=new URL(href);
+ if(u.hostname.split('.').some(x=>!/^([a-z0-9])([a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))throw Error('请核对域名。');
+ if(!u.hostname.includes('.')||u.hostname.includes('..')||!/[a-z]$/.test(u.hostname)||/\.(local|localhost|internal)$/.test(u.hostname)||u.href.length>512)throw Error('请核对公开域名。');
+ return {url:u.href,title:book.title.trim(),topic:book.topic,page:book.page,review:book.review.trim()}
+}
+function readCatalog(x){
+ if(!Array.isArray(x)||x.length>2000)throw Error('书目格式错误或超过 2000 本。');
+ const data=x.map(clean);if(new Set(data.map(b=>b.url)).size!==data.length)throw Error('网址重复。');return data
+}
+function saveAll(next,note){
+ if(next.length>2000)return say('最多 2000 条，请先导出分册。');
+ if(persistent)try{localStorage.setItem(key,JSON.stringify(next))}catch{persistent=false}
+ catalog=next;pending='';say(note+(persistent?'':' 此浏览器未保存，请立即导出备份。'));paint();
+}
+function end(){editing='';el('editor').reset();el('commit').textContent='加入书目';el('cancel').hidden=true}
+function edit(b){editing=b.url;el('title').value=b.title;el('link').value=b.url;el('review').value=b.review;el('topic').value=b.topic;el('progress').value=b.page;el('cancel').hidden=false;el('commit').textContent='保存修改';el('title').focus()}
+let chosen18=[],sheet34=0,one34='';
+el('prev34').onclick=()=>{sheet34--;update18()};
+el('next34').onclick=()=>{sheet34++;update18()};
+el('slice34').onclick=async()=>{if(!one34)return;try{await navigator.clipboard.writeText(one34);el('note18').textContent='已复制本页，按单页导入会替换馆内个人书单。'}catch{el('out18').value=one34;el('out18').select();el('note18').textContent='请按 Ctrl+C 复制本页。点击其他页恢复整单。';el('out18').onblur=()=>{el('out18').onblur=null;update18()}}};
+
+function update18(){
+ const selected=chosen18.map(u=>catalog.find(b=>b.url===u)).filter(Boolean);
+ chosen18=selected.map(b=>b.url);
+ el('titles18').replaceChildren();
+ const sheets=Math.ceil(selected.length/6);sheet34=Math.max(0,Math.min(sheet34,sheets-1));
+ el('pages').hidden=sheets<2;el('page34').textContent='第 '+(sheet34+1)+' / '+sheets+' 页';
+ el('titles18').start=sheet34*6+1;el('prev34').disabled=sheet34===0;el('next34').disabled=sheet34>=sheets-1;
+ for(const b of selected.slice(sheet34*6,sheet34*6+6)){
+   const li=document.createElement('li'); li.textContent=b.title+'　·　'+new URL(b.url).hostname;const copy=document.createElement('button');copy.textContent='复制直链';copy.style.marginLeft='1em';
+   copy.onclick=async()=>{try{await navigator.clipboard.writeText(b.url);el('note18').textContent='已复制《'+b.title+'》的网址，在地图中核对并绑定。'}catch{const input=document.createElement('input');input.readOnly=true;input.value=b.url;li.append(input);input.select();copy.remove()}};li.append(copy);el('titles18').append(li)
+ }
+ el('picked18').textContent=selected.length+' / 36';
+ const name=el('name18').value.trim();
+ const invalid=t=>!t||/[|~<>\u0000-\u001f]/.test(t);
+ let err='';
+ if(invalid(name)||name.length>24)err='请填写 1 至 24 字的书单名，避免使用 | ~ < >。';
+ const code=[selected.length>6?'LW34':'LW18',name,...selected.map(b=>{
+   if(invalid(b.title)||b.title.length>48||invalid(b.url)||b.url.length>180||new URL(b.url).pathname==='/')err='请核对《'+b.title+'》的书名和图片直链。限 48 和 180 个字符，不能含 | ~ < >。';
+   return b.title+'~'+tags.indexOf(b.topic)+'~'+b.url
+ })].join('|');
+ const ok=!err&&selected.length>0&&selected.length<=36&&code.length<=(selected.length>6?8700:1700);
+ one34=ok?['LW18',name,...code.split('|').slice(2+sheet34*6,8+sheet34*6)].join('|'):'';
+ el('slice34').disabled=!ok;el('copy18').textContent=sheets>1?'复制全部 '+sheets+' 页':'复制书单码';
+ el('out18').value=ok?code:'';
+ el('copy18').disabled=el('save18').disabled=!ok;
+ el('note18').textContent=err||(ok?'已选 '+selected.length+' 册，复制后在地图「玩家书单」中点「'+(selected.length>6?'多页导入':'单页导入')+'」。':'请从下方勾选书目。');
+}
+el('name18').oninput=update18;
+el('clear18').onclick=()=>{chosen18=[];paint()};
+el('copy18').onclick=async()=>{const out=el('out18');if(!out.value)return;try{await navigator.clipboard.writeText(out.value);el('note18').textContent='已复制，去地图导入即可。'}catch{out.select();el('note18').textContent='已选中书单码，请按 Ctrl+C。'}};
+el('save18').onclick=()=>{if(!el('out18').value)return;const a=document.createElement('a');a.download='playlist.txt';a.href=URL.createObjectURL(new Blob([el('out18').value],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+function paint(){update18();
+ const items=el('entries');items.replaceChildren();
+ const want=el('find').value.trim().toLowerCase(),tag=el('filter').value;
+ const found=catalog.filter(b=>(!tag||tag===b.topic)&&want.split(/\s+/).every(w=>[b.title,b.topic,b.url,b.review].join(' ').toLowerCase().includes(w)));
+ el('count').textContent='我的书目　'+found.length+' / '+catalog.length;
+ if(!found.length){let p=document.createElement('p');p.textContent=catalog.length?'没有匹配的书目。':'在上方登记首本书，或合并已有 JSON 备份。';items.append(p)}
+ for(const b of found){
+ let row=document.createElement('div'),info=document.createElement('div'),actions=document.createElement('div');row.className='book';
+ for(const [tag,s] of [['strong',b.title],['p',b.topic+'　·　第 '+b.page+' 页　·　'+new URL(b.url).hostname],['small',b.review]]){const e=document.createElement(tag);e.textContent=s;info.append(e)}
+ const box=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='display:inline;width:auto;margin-right:6px';cb.checked=chosen18.includes(b.url);cb.disabled=!cb.checked&&chosen18.length>=36;
+ cb.onchange=()=>{chosen18=chosen18.filter(u=>u!==b.url);if(cb.checked&&chosen18.length<36)chosen18.push(b.url);paint()};box.append(cb,'加入书单');box.style.margin='0';actions.append(box);
+ function btn(s,click){let e=document.createElement('button');e.textContent=s;e.onclick=click;actions.append(e)}
+ btn('复制直链',async()=>{try{await navigator.clipboard.writeText(b.url);say('已复制 '+b.title+' 的网址。')}catch{edit(b);el('link').select();say('已选中网址，请按 Ctrl+C 复制。')}});
+ btn('编辑',()=>edit(b));btn(pending===b.url?'确认移除':'移除',()=>{if(pending!==b.url){pending=b.url;paint();setTimeout(()=>{if(pending===b.url){pending='';paint()}},5000);return}if(editing===b.url)end();saveAll(catalog.filter(v=>v!==b),'已移除。')});
+ row.append(info,actions);items.append(row)
+ }
+}
+el('editor').onsubmit=e=>{e.preventDefault();try{
+ const b=clean({title:el('title').value,topic:el('topic').value,page:Number(el('progress').value),review:el('review').value,url:el('link').value});
+ if(catalog.some(v=>v.url===b.url&&v.url!==editing))return say('已存在相同网址，请编辑原条目。');
+ if(!editing&&catalog.length>=2000)return say('已满 2000 条。');
+ el('find').value='';el('filter').value='';saveAll([b,...catalog.filter(v=>v.url!==editing)],'已记录。');end()
+}catch(err){say(err.message)}};
+el('cancel').onclick=end;el('find').oninput=paint;el('filter').onchange=paint;
+el('backup').onclick=()=>{
+ const a=document.createElement('a');a.download='my-library.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,books:catalog},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+el('importer').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>8000000)throw Error('文件过大。');const data=JSON.parse(await f.text());if(data.version!==1)throw Error('不支持的书目版本。');
+ const next=catalog.slice(),seen=new Set(next.map(b=>b.url));for(const b of readCatalog(data.books)){if(!seen.has(b.url)){next.push(b);seen.add(b.url)}}
+ saveAll(next,'新增 '+(next.length-catalog.length)+' 条，已有网址保留原记录。')
+ }catch{say('导入失败，请核对文件。原书目未变。')}finally{e.target.value=''}
+};
+for(const k of ['booksTab','makeTab'])el(k).onclick=()=>{const showBooks=k==='booksTab';el('books').hidden=!showBooks;el('maker').hidden=showBooks;el('booksTab').setAttribute('aria-pressed',showBooks);el('makeTab').setAttribute('aria-pressed',!showBooks)};
+try{catalog=readCatalog(JSON.parse(localStorage.getItem(key)||'[]'))}catch{persistent=false;say('无法读取本机书目。请使用手动导入和导出。')}paint();
+
+const sampleCode="LW18|湖畔示例|沿湖散步~0~https://example.invalid/1.png|夜航书店~1~https://example.invalid/2.png|古城地图~2~https://example.invalid/3.png|潮汐笔记~3~https://example.invalid/4.png|色彩练习~4~https://example.invalid/5.png|山间短诗~5~https://example.invalid/6.png";
+const bulk=el('bulk'),msg=el('verdict'),preview=el('preview'),apply=el('apply');
+let checked=[],title33='',checkedText='';
+function reset33(){checked=[];apply.disabled=true;preview.replaceChildren();msg.textContent='';checkedText=''}
+bulk.oninput=reset33;
+el('example').onclick=()=>{reset33();bulk.value=sampleCode;check33()};
+function check33(){
+ reset33();
+ try {
+ const text=bulk.value.trim(),raw=text.startsWith('LW18|')||text.startsWith('LW34|'),data=raw?text.split('|'):text.split(/\r?\n/);
+ title33=raw?data[1]:'我的选读';
+ if(raw&&(text.length>(data[0]==='LW18'?1700:8700)||/[\x00-\x1f]/.test(text)))throw Error('请检查书单码长度和换行。');
+ if(!title33||!title33.trim()||title33.length>24||/[|~<>\x00-\x1f]/.test(title33))throw Error('书单名不合法。');
+ const lines=raw?data.slice(2):data;
+ if(!text||lines.length<1||lines.length>36||(text.startsWith('LW18|')&&lines.length>6)||(text.startsWith('LW34|')&&lines.length<7))throw Error('单页码为 1 至 6 册，多页码为 7 至 36 册。');
+ const seen=new Set();
+ const candidate=lines.map((line,i)=>{
+ const a=raw?line.split('~'):line.split('\t').map(x=>x.trim());
+ const name='第 '+(i+1)+' 册';
+ if(a.length!==3||!a[0]||a[0].length>48||/[|~<>\x00-\x1f]/.test(a[0]+a[2]))throw Error(name+'的列数、书名或直链格式不正确。');
+ const topic=/^[0-5]$/.test(a[1])?tags[+a[1]]:raw?null:a[1];
+ if(!tags.includes(topic))throw Error(name+'分类请选择综合、小说、历史、科学、艺术或诗歌。');
+ let book;
+ try{book=clean({title:a[0],topic,url:a[2],review:'',page:1})}catch{throw Error(name+'需要无口令、无查询参数的公开 HTTPS 图片直链。')}
+ if(book.url.length>180||new URL(book.url).pathname==='/'||seen.has(book.url))throw Error(name+'的网址重复、过长或缺少文件路径。');
+ seen.add(book.url);
+ return book});
+ for(const b of candidate){
+ const li=document.createElement('li'),old=catalog.find(x=>x.url===b.url);
+ if(old&&(old.title.length>48||/[|~<>\x00-\x1f]/.test(old.title)))throw Error('已有同网址书名不兼容，请先编辑本地书目。');
+ li.textContent=(old?'保留本地  ·  ':'新增  ·  ')+(old||b).title+'  /  '+(old||b).topic+'  /  '+b.url;preview.append(li)}
+ checkedText=bulk.value;checked=candidate;apply.disabled=false;msg.textContent='已检查 '+checked.length+' 册。合并会替换勾选，不会覆盖同网址条目的进度和短评。'
+ }catch(e){reset33();msg.textContent=e.message}
+}
+el('inspect').onclick=check33;
+apply.onclick=()=>{
+ if(bulk.value!==checkedText||!checked.length){reset33();return}
+ const add=checked.filter(b=>!catalog.some(v=>v.url===b.url));
+ if(add.length+catalog.length>2000){msg.textContent='超过 2000 条，请分库。';return}
+ sheet34=0;chosen18=checked.map(b=>b.url);el('name18').value=title33;el('find').value='';el('filter').value='';
+ saveAll([...add,...catalog],'已合并 '+add.length+' 册，原有条目保留。');
+ reset33();bulk.value='';msg.textContent='已选 '+chosen18.length+' 册，向下复制书单码，再到馆内「玩家书单」导入。';
+ el('share18').scrollIntoView({block:'start'})
+}
+</script></html>
+
+

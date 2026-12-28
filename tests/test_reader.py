@@ -83,6 +83,19 @@ class ReaderTests(unittest.TestCase):
         self.assertNotIn("PRIVATE", bad.stderr)
         self.assertFalse(json.loads(bad.stderr)["ok"])
 
+    def test_v42_preflight(self):
+        code = reader.encode(reader.playlist("试读", rows(7)))
+        report = json.loads(cli("validate", text=code).stdout)
+        self.assertEqual(report["exampleRows"], list(range(1, 8)))
+        self.assertFalse(report["networkChecked"])
+        self.assertNotIn("https", str(report))
+        for bad in ("github.com/a/b/blob/main/p.png", "example.org/x.HTML",
+                    "example.org/x.htm", "example.org/x.Pdf"):
+            with self.assertRaisesRegex(ValueError, "direct image"):
+                reader.parse("书\t0\thttps://" + bad)
+        with self.assertRaisesRegex(ValueError, r"book 2: duplicate URL .*book 1"):
+            reader.parse("甲\t0\thttps://example.org/a\n乙\t0\thttps://EXAMPLE.org/a")
+
     def test_never_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "code.txt"

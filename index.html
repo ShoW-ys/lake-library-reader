@@ -2,7 +2,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
 <title>湖畔图书馆 · 自建书单</title>
 <style>*{box-sizing:border-box}body{font:16px/1.7 system-ui,sans-serif;max-width:1160px;margin:auto;padding:25px 4%;color:#21453b;background:#f6f2e7}small{color:#984f2d;letter-spacing:.1em}h1{font:normal 36px Georgia,SimSun,serif;margin:8px 0 16px}h2{font-size:18px;margin:6px 0}button,.btn,a{display:inline-block;border:1px solid #839989;background:#fffef8;color:inherit;font:inherit;border-radius:5px;padding:6px 14px;cursor:pointer;margin:4px 3px;text-decoration:none}a,.btn{background:#244a3e;color:white}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}section{background:#fffdf6;border:1px solid #dcd7c6;padding:16px;border-radius:12px}canvas{display:block;width:100%;background:#edeadd;margin-top:10px;border:1px solid #dfd7c8}#list{overflow:auto;max-height:254px;font-size:14px}#list button{font-size:13px;padding:3px 6px}#status{color:#803c1c;font-weight:600}footer,p,li{font-size:15px}li{margin:5px 0}input[type=range]{width:95%}footer{margin-top:16px;border-top:1px solid #cfc5b4;padding-top:12px} @media(max-width:730px){main{grid-template-columns:1fr}}nav{margin-bottom:20px}button[aria-pressed=true],button.primary{background:#21453b;color:white}#books section+section{margin-top:16px}#books label:not(.btn){display:block;font-size:14px;margin-bottom:12px}input:not([type=file]),select{display:block;font:inherit;padding:10px 12px;width:100%;border-radius:6px;border:1px solid #9aab9d;background:#fcfaf2;color:#213d36}#books input,#books select{margin-top:5px}.fields,.queries{display:grid;gap:16px;grid-template-columns:3fr 1.5fr 1fr}.queries{grid-template-columns:3fr 1fr}.toolrow,.book{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.book{border-bottom:1px solid #ccc6ae;padding:14px 0}.book>div:first-child{flex:1;min-width:210px;overflow-wrap:anywhere}.book button{font-size:14px;padding:5px 10px}.book p,#feedback{margin:4px 0}#feedback{color:#934427;font-size:14px}#entries small{letter-spacing:.02em}@media(max-width:680px){.fields,.queries{grid-template-columns:1fr;gap:4px}}body{overflow-wrap:anywhere}section,main>*,input,textarea,.book>div{min-width:0}button,.btn{max-width:100%}#titles18{padding-left:1.45em}@media(max-width:550px){body{padding:18px 12px}section{padding:12px}section input,section select{min-width:0}#titles18 li button{display:block;margin-left:0!important}.toolrow{gap:6px}.book>div:first-child{min-width:0;flex-basis:100%}}</style>
-<header><small>LAKE LIBRARY　/　READER　 1.0</small><h1>自建书单</h1></header>
+<header><small>LAKE LIBRARY　/　READER　 1.1</small><h1>自建书单</h1></header>
 <nav><button id="booksTab" aria-pressed="true">个人书目</button><button id="makeTab" aria-pressed="false">制作试读图</button></nav>
 <div id="books">
 <section id="quick"><h2>从书单开始</h2>
@@ -24,7 +24,7 @@
 <div id="pages" class="toolrow" hidden><button id="prev34">上一页</button><strong id="page34"></strong><button id="next34">下一页</button><button id="slice34">仅复制本页码</button></div><ol id="titles18"></ol>
 <textarea id="out18" readonly rows="3" aria-label="可复制书单码" style="width:100%;resize:vertical;background:#f6f2e7;padding:10px;font-size:14px;box-sizing:border-box" placeholder="在下方书目中勾选一至三十六册"></textarea>
 <p id="note18" role="status"></p><details><summary>如何导入地图和分享</summary><ol>
-<li>在地图的 MY LIBRARY 打开「玩家书单」，将书单码粘贴到上方输入框，六册以内按「单页导入」，七到三十六册按「多页导入」。无需托管书单文件，暂不下载正文。</li>
+<li>在地图的 MY LIBRARY 打开「玩家书单」，将书单码粘贴到上方输入框，V42 点「检查格式」再点「导入书单」。已有书单时需再次确认替换。V41 及更早版本中六册以内按「单页导入」，七到三十六册按「多页导入」。无需托管书单文件，暂不下载正文。</li>
 <li>馆藏地址自动匹配。自托管图包请点击下方相应书目的「复制直链」，在地图点「下个待绑」定位未绑定的条目，在下方粘贴对应直链，按「绑定」。</li>
 <li>在个人页连续按两次「分享本页」。其他读者在「房间」选书，检查地址后按「选读」，再按 OPEN。图床会接收下载请求。只分享有权公开的内容。</li>
 </ol></details></section><section><div class="toolrow"><h2 id="count">我的书目</h2><div><label class="btn">合并书目<input hidden type="file" accept=".json" id="importer"></label><button id="backup">导出备份</button></div></div>
@@ -133,8 +133,13 @@ function edit(b){editing=b.url;el('title').value=b.title;el('link').value=b.url;
 let chosen18=[],sheet34=0,one34='';
 el('prev34').onclick=()=>{sheet34--;update18()};
 el('next34').onclick=()=>{sheet34++;update18()};
-el('slice34').onclick=async()=>{if(!one34)return;try{await navigator.clipboard.writeText(one34);el('note18').textContent='已复制本页，按单页导入会替换馆内个人书单。'}catch{el('out18').value=one34;el('out18').select();el('note18').textContent='请按 Ctrl+C 复制本页。点击其他页恢复整单。';el('out18').onblur=()=>{el('out18').onblur=null;update18()}}};
+el('slice34').onclick=async()=>{if(!one34)return;try{await navigator.clipboard.writeText(one34);el('note18').textContent='已复制本页，导入本页会替换馆内整份个人书单。'}catch{el('out18').value=one34;el('out18').select();el('note18').textContent='请按 Ctrl+C 复制本页。点击其他页恢复整单。';el('out18').onblur=()=>{el('out18').onblur=null;update18()}}};
 
+function isExample(url){return new URL(url).hostname.endsWith('.invalid')}
+function wrongFile(url){
+ const u=new URL(url),path=u.pathname.toLowerCase();
+ return (u.hostname==='github.com'&&path.includes('/blob/'))||/\.(?:html?|pdf)$/.test(path)
+}
 function update18(){
  const selected=chosen18.map(u=>catalog.find(b=>b.url===u)).filter(Boolean);
  chosen18=selected.map(b=>b.url);
@@ -143,7 +148,7 @@ function update18(){
  el('pages').hidden=sheets<2;el('page34').textContent='第 '+(sheet34+1)+' / '+sheets+' 页';
  el('titles18').start=sheet34*6+1;el('prev34').disabled=sheet34===0;el('next34').disabled=sheet34>=sheets-1;
  for(const b of selected.slice(sheet34*6,sheet34*6+6)){
-   const li=document.createElement('li'); li.textContent=b.title+'　·　'+new URL(b.url).hostname;const copy=document.createElement('button');copy.textContent='复制直链';copy.style.marginLeft='1em';
+   const li=document.createElement('li'); li.textContent=b.title+'　·　'+new URL(b.url).hostname+(isExample(b.url)?'（示例）':'');const copy=document.createElement('button');copy.textContent='复制直链';copy.style.marginLeft='1em';
    copy.onclick=async()=>{try{await navigator.clipboard.writeText(b.url);el('note18').textContent='已复制《'+b.title+'》的网址，在地图中核对并绑定。'}catch{const input=document.createElement('input');input.readOnly=true;input.value=b.url;li.append(input);input.select();copy.remove()}};li.append(copy);el('titles18').append(li)
  }
  el('picked18').textContent=selected.length+' / 36';
@@ -153,6 +158,7 @@ function update18(){
  if(invalid(name)||name.length>24)err='请填写 1 至 24 字的书单名，避免使用 | ~ < >。';
  const code=[selected.length>6?'LW34':'LW18',name,...selected.map(b=>{
    if(invalid(b.title)||b.title.length>48||invalid(b.url)||b.url.length>180||new URL(b.url).pathname==='/')err='请核对《'+b.title+'》的书名和图片直链。限 48 和 180 个字符，不能含 | ~ < >。';
+     if(wrongFile(b.url))err='《'+b.title+'》是网页或 PDF，请换成图片直链。';
    return b.title+'~'+tags.indexOf(b.topic)+'~'+b.url
  })].join('|');
  const ok=!err&&selected.length>0&&selected.length<=36&&code.length<=(selected.length>6?8700:1700);
@@ -160,7 +166,8 @@ function update18(){
  el('slice34').disabled=!ok;el('copy18').textContent=sheets>1?'复制全部 '+sheets+' 页':'复制书单码';
  el('out18').value=ok?code:'';
  el('copy18').disabled=el('save18').disabled=!ok;
- el('note18').textContent=err||(ok?'已选 '+selected.length+' 册，复制后在地图「玩家书单」中点「'+(selected.length>6?'多页导入':'单页导入')+'」。':'请从下方勾选书目。');
+ const examples=selected.filter(b=>isExample(b.url)).length;
+ el('note18').textContent=err||(ok?'已选 '+selected.length+' 册，共 '+sheets+' 页。'+(examples?examples+' 册为示例地址，无法下载。':'')+'到地图「玩家书单」粘贴，点「检查格式」再点「导入书单」。':'请从下方勾选书目。');
 }
 el('name18').oninput=update18;
 el('clear18').onclick=()=>{chosen18=[];paint()};
@@ -218,7 +225,7 @@ function check33(){
  if(!title33||!title33.trim()||title33.length>24||/[|~<>\x00-\x1f]/.test(title33))throw Error('书单名不合法。');
  const lines=raw?data.slice(2):data;
  if(!text||lines.length<1||lines.length>36||(text.startsWith('LW18|')&&lines.length>6)||(text.startsWith('LW34|')&&lines.length<7))throw Error('单页码为 1 至 6 册，多页码为 7 至 36 册。');
- const seen=new Set();
+ const seen=new Map();
  const candidate=lines.map((line,i)=>{
  const a=raw?line.split('~'):line.split('\t').map(x=>x.trim());
  const name='第 '+(i+1)+' 册';
@@ -227,14 +234,16 @@ function check33(){
  if(!tags.includes(topic))throw Error(name+'分类请选择综合、小说、历史、科学、艺术或诗歌。');
  let book;
  try{book=clean({title:a[0],topic,url:a[2],review:'',page:1})}catch{throw Error(name+'需要无口令、无查询参数的公开 HTTPS 图片直链。')}
- if(book.url.length>180||new URL(book.url).pathname==='/'||seen.has(book.url))throw Error(name+'的网址重复、过长或缺少文件路径。');
- seen.add(book.url);
+ if(book.url.length>180||new URL(book.url).pathname==='/')throw Error(name+'的网址过长或缺少文件路径。');
+ if(wrongFile(book.url))throw Error(name+'是网页或 PDF，请换成图片直链。');
+ if(seen.has(book.url))throw Error(name+'与第 '+seen.get(book.url)+' 册网址重复。');
+ seen.set(book.url,i+1);
  return book});
  for(const b of candidate){
  const li=document.createElement('li'),old=catalog.find(x=>x.url===b.url);
  if(old&&(old.title.length>48||/[|~<>\x00-\x1f]/.test(old.title)))throw Error('已有同网址书名不兼容，请先编辑本地书目。');
  li.textContent=(old?'保留本地  ·  ':'新增  ·  ')+(old||b).title+'  /  '+(old||b).topic+'  /  '+b.url;preview.append(li)}
- checkedText=bulk.value;checked=candidate;apply.disabled=false;msg.textContent='已检查 '+checked.length+' 册。合并会替换勾选，不会覆盖同网址条目的进度和短评。'
+ checkedText=bulk.value;checked=candidate;apply.disabled=false;msg.textContent='已检查 '+checked.length+' 册，共 '+Math.ceil(checked.length/6)+' 页。仅检查格式，未联网。'+(checked.some(b=>isExample(b.url))?'示例地址不能下载。':'')+'合并会替换勾选，保留同网址条目的进度和短评。'
  }catch(e){reset33();msg.textContent=e.message}
 }
 el('inspect').onclick=check33;

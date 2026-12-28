@@ -34,6 +34,9 @@ def image_url(value, field):
         raise error
     if any(re.fullmatch(r"(?i)(?:\.|%2e){1,2}", x) for x in parts.path.split("/")):
         raise error
+    path = parts.path.lower()
+    if path.endswith((".html", ".htm", ".pdf")) or (host == "github.com" and "/blob/" in path):
+        raise ValueError(f"{field}: use a direct image instead of a preview page or PDF")
     url = "https://" + host + quote(parts.path, safe="/!$%&'()*+,-.:;=[]^_")
     if len(url) > 180:
         raise error
@@ -47,7 +50,7 @@ def playlist(name, rows, version=None):
     fmt = "LW18" if len(rows) <= 6 else "LW34"
     if version and version != fmt:
         raise ValueError("version and book count disagree")
-    seen, books = set(), []
+    seen, books = {}, []
     for i, row in enumerate(rows, 1):
         if not isinstance(row, dict):
             raise ValueError(f"book {i}: expected object")
@@ -60,8 +63,8 @@ def playlist(name, rows, version=None):
             raise ValueError(f"book {i}: invalid topic")
         url = image_url(row.get("url"), f"book {i} url")
         if url in seen:
-            raise ValueError(f"book {i}: duplicate URL")
-        seen.add(url)
+            raise ValueError(f"book {i}: duplicate URL (book {seen[url]})")
+        seen[url] = i
         books.append(dict(title=title, topic=topic, url=url))
     return dict(name=name, books=books)
 
@@ -120,6 +123,11 @@ def run(args):
     code = encode(data)
     books = data["books"]
     result = dict(ok=True, version=code[:4], count=len(books), pages=(len(books)+5)//6, units=units(code))
+    if args.command == "validate":
+        # Reserved example hosts are intentional in teaching material.
+        result["exampleRows"] = [i for i, b in enumerate(books, 1)
+                                 if urlsplit(b["url"]).hostname.endswith(".invalid")]
+        result["networkChecked"] = False
     if args.command == "encode":
         if not args.json:
             return code
